@@ -1,7 +1,8 @@
-import type { Metadata } from "next"
+"use client"
 import { Outfit, Fira_Code } from "next/font/google"
-import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
+import "./globals.css"
 
 const fontSans = Outfit({
   subsets: ["latin"],
@@ -13,6 +14,8 @@ const fontMono = Fira_Code({
   variable: "--font-mono",
 })
 
+const queryClient = new QueryClient()
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -20,12 +23,16 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="en"
+      lang="es"
       suppressHydrationWarning
       className={`${fontSans.variable} ${fontMono.variable} antialiased`}
     >
       <body>
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider>
+          <QueryClientProvider client={queryClient}>
+            {children}
+          </QueryClientProvider>
+        </ThemeProvider>
       </body>
     </html>
   )
