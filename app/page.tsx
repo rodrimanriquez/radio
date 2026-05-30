@@ -42,6 +42,7 @@ export default function Page() {
   const playerRef = useRef<YouTubePlayer | null>(null)
   const [currentIndex, setCurrentIndex] = useState(0)
   const [isPlaying, setIsPlaying] = useState(false)
+  const pendingSeekRef = useRef<number | null>(null)
 
   const { data: playList = [] } = useQuery({
     queryKey: ["queue"],
@@ -115,7 +116,7 @@ export default function Page() {
           const secondsElapsed = (Date.now() - started_at) / 1000
           setCurrentIndex(current_index)
           setIsPlaying(true)
-          playerRef.current?.seekTo(secondsElapsed, true)
+          pendingSeekRef.current = secondsElapsed // guardar para cuando el player esté listo
         }
       )
       .subscribe()
@@ -143,8 +144,8 @@ export default function Page() {
   }
 
   return (
-    <div className="flex h-dvh w-max gap-4 p-8">
-      <div className="w-100">
+    <div className="flex h-dvh w-max max-w-full flex-wrap gap-4 p-8">
+      <div className="w-max md:w-100">
         <MusicCard
           currentSong={currentSong}
           isPlaying={isPlaying}
@@ -154,11 +155,15 @@ export default function Page() {
           onPrev={handlePrev}
           onReady={(player) => {
             playerRef.current = player
+            if (pendingSeekRef.current !== null) {
+              player.seekTo(pendingSeekRef.current, true)
+              player.playVideo()
+              pendingSeekRef.current = null
+            }
           }}
         />
       </div>
-      <Separator orientation="vertical" />
-      <div className="w-100">
+      <div className="w-max md:w-100">
         <h2 className="mb-4">Playlist - {playList.length} cancion(es)</h2>
         <div className="mb-4 flex gap-2">
           <Input

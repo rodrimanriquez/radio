@@ -42,7 +42,7 @@ export default function MusicCard({
   }, [isPlaying])
 
   return (
-    <Card className="p-4">
+    <Card className="w-max p-4">
       <CardHeader className="flex items-center gap-2">
         <div className="h-2 w-2 animate-pulse rounded-full bg-primary" />
         <p>Reproduciendo ahora</p>
@@ -51,14 +51,15 @@ export default function MusicCard({
         <div className="flex flex-col items-center gap-1">
           {currentSong ? (
             <YouTube
+              className="h-52 w-max max-w-full"
               videoId={currentSong.videoId}
               onReady={(e) => {
                 playerRef.current = e.target
                 onReady?.(e.target)
               }}
+              iframeClassName="rounded-2xl"
+              loading="eager"
               opts={{
-                width: "120",
-                height: "120",
                 playerVars: {
                   autoplay: 0,
                 },
